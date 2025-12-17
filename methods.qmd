@@ -2,7 +2,7 @@
 title: "Code & Methods"
 ---
 
-# Data and Code
+# Code documentation
 
 This page documents the main code and data sources used in the project.  
 

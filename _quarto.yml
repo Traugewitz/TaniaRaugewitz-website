@@ -1,5 +1,6 @@
 project:
   type: website
+  output-dir: docs
 
 website:
   title: "Cover Crop Adoption Analysis"
@@ -24,3 +25,4 @@ format:
       dark: darkly
     toc: true
     number-sections: true
+
