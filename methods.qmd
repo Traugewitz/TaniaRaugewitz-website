@@ -1,0 +1,118 @@
+---
+title: "Code & Methods"
+---
+
+# Data and Code
+
+This page documents the main code and data sources used in the project.  
+
+- County-level cover crop data are from the **2017 USDA Census of Agriculture**  
+  (downloaded via Conservation.gov “US Counties Agriculture Census (USDA)” layer).  
+- Farm Resource Regions are from USDA ERS:  
+  `ers_farmresourceregions_county.xls` (county → ERS Farm Resource Region crosswalk).
+
+All the maps and summaries on the **Analysis** page are built from the objects
+created in the chunks below.
+
+```{r}
+#| label: setup-methods
+#| echo: true
+
+library(tidyverse)
+library(readr)
+library(readxl)
+library(stringr)
+
+# 1. Read county-level Ag Census data (2017, from Conservation.gov CSV)
+counties_raw <- read_csv("data/us_counties_agcensus_cover_usda.csv")
+
+# 2. Read ERS Farm Resource Region crosswalk (county → region)
+frr_raw <- read_excel("data/ers_farmresourceregions_county.xls")
+
+frr_clean <- frr_raw %>%
+  transmute(
+    fips_char     = `Aggregating counties to ERS resource regions.`,
+    frr_code_char = ...2
+  ) %>%
+  filter(
+    !is.na(fips_char),
+    fips_char != "Fips",
+    str_detect(fips_char, "^[0-9]+$"),
+    str_detect(frr_code_char, "^[0-9]+$")
+  ) %>%
+  mutate(
+    fips     = as.integer(fips_char),
+    frr_code = as.integer(frr_code_char),
+    frr_name = dplyr::recode(
+      frr_code,
+      `1` = "Heartland",
+      `2` = "Northern Crescent",
+      `3` = "Northern Great Plains",
+      `4` = "Prairie Gateway",
+      `5` = "Eastern Uplands",
+      `6` = "Southern Seaboard",
+      `7` = "Fruitful Rim",
+      `8` = "Basin and Range",
+      `9` = "Mississippi Portal"
+    )
+  ) %>%
+  select(fips, frr_code, frr_name)
+
+# quick check: how many counties in each region
+frr_clean %>% count(frr_name)
+
+#| label: build-cover-counties
+#| echo: true
+```
+
+```{r}
+# 3. Build county-level cover crop table and attach Farm Resource Region
+
+cover_counties <- counties_raw %>%
+transmute(
+fips           = fipsnum,
+state_name     = state_name,
+county_name    = atlas_name,
+cover_acres    = CoverCropAcr,
+cropland_acres = CroplandAcr,
+pct_cover      = PctCoverCrop
+) %>%
+filter(
+!is.na(cropland_acres),
+cropland_acres > 0
+) %>%
+mutate(
+state_name_lower = tolower(state_name),
+county_lower     = tolower(county_name)
+) %>%
+left_join(frr_clean, by = "fips")
+
+# glimpse of the final analysis-ready table
+
+cover_counties %>% glimpse()
+```
+
+```{r}
+#| label: frr-summary
+#| echo: true
+
+# 4. Summarise cover crop use by Farm Resource Region (for reference)
+
+cover_frr <- cover_counties %>%
+filter(!is.na(frr_name)) %>%
+group_by(frr_name) %>%
+summarise(
+cover_acres_region    = sum(cover_acres,    na.rm = TRUE),
+cropland_acres_region = sum(cropland_acres, na.rm = TRUE),
+pct_cover_region      = 100 * cover_acres_region / cropland_acres_region,
+.groups = "drop"
+) %>%
+arrange(desc(pct_cover_region))
+
+cover_frr
+
+
+```
+
+
+

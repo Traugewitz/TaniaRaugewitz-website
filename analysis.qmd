@@ -1,0 +1,447 @@
+---
+title: "Tracking Cover Crop Use by Region"
+subtitle: "A data‑driven look at where cover crops are being adopted across U.S. counties and states"
+execute:
+  echo: false     
+  warning: false
+  message: false
+---
+
+# Overview
+
+Using county‑level data from the 2017 USDA Census of Agriculture (via Conservation.gov), this analysis explores current cover crop adoption in the United States.  
+
+1. Summarize county‑level cover crop acres and total cropland  
+2. Aggregate to the state level to calculate area‑weighted adoption percentages  
+3. Map adoption by state and highlight regions with the highest rates
+
+```{r}
+#| label: global-setup   
+#| include: false
+
+library(tidyverse)
+library(readr)
+library(maps)
+library(RColorBrewer)
+library(readxl)
+library(stringr)
+library(scales)
+
+
+# 1. County-level cover crop data (Conservation.gov / USDA 2017)
+
+counties_fn  <- "data/us_counties_agcensus_cover_usda.csv"
+counties_raw <- read_csv(counties_fn)
+
+# 2. ERS Farm Resource Regions crosswalk (county FIPS -> region)
+
+frr_raw <- read_excel("data/ers_farmresourceregions_county.xls")
+
+frr_clean <- frr_raw %>%
+transmute(
+fips_char     = `Aggregating counties to ERS resource regions.`,
+frr_code_char = ...2
+) %>%
+filter(
+!is.na(fips_char),
+fips_char != "Fips",
+str_detect(fips_char, "^[0-9]+$"),
+str_detect(frr_code_char, "^[0-9]+$")
+) %>%
+mutate(
+fips     = as.integer(fips_char),
+frr_code = as.integer(frr_code_char),
+frr_name = dplyr::recode(
+frr_code,
+`1` = "Heartland",
+`2` = "Northern Crescent",
+`3` = "Northern Great Plains",
+`4` = "Prairie Gateway",
+`5` = "Eastern Uplands",
+`6` = "Southern Seaboard",
+`7` = "Fruitful Rim",
+`8` = "Basin and Range",
+`9` = "Mississippi Portal"
+)
+) %>%
+select(fips, frr_code, frr_name)
+
+# 3. County-level cover crop table + Farm Resource Region
+
+cover_counties <- counties_raw %>%
+transmute(
+fips           = fipsnum,
+state_name     = state_name,
+county_name    = atlas_name,
+cover_acres    = CoverCropAcr,
+cropland_acres = CroplandAcr,
+pct_cover      = PctCoverCrop
+) %>%
+filter(
+!is.na(cropland_acres),
+cropland_acres > 0
+) %>%
+mutate(
+state_name_lower = tolower(state_name),
+county_lower     = tolower(county_name),
+cover_bin = cut(
+pct_cover,
+breaks = c(-Inf, 1, 5, 10, 15, Inf),
+labels = c("0–1", "2–5", "6–10", "11–15", "16+"),
+right  = TRUE
+)
+) %>%
+left_join(frr_clean, by = "fips")
+
+# 4. State-level aggregation (area-weighted % cover) with the same bins
+
+cover_states <- cover_counties %>%
+group_by(state_name, state_name_lower) %>%
+summarise(
+cover_acres_state    = sum(cover_acres,    na.rm = TRUE),
+cropland_acres_state = sum(cropland_acres, na.rm = TRUE),
+pct_cover_state      = 100 * cover_acres_state / cropland_acres_state,
+.groups = "drop"
+) %>%
+mutate(
+cover_bin_state = cut(
+pct_cover_state,
+breaks = c(-Inf, 1, 5, 10, 15, Inf),
+labels = c("0–1", "2–5", "6–10", "11–15", "16+"),
+right  = TRUE
+)
+)
+
+# 5. Region-level summary (for later figs/tables)
+
+cover_frr <- cover_counties %>%
+filter(!is.na(frr_name)) %>%
+group_by(frr_name) %>%
+summarise(
+cover_acres_region    = sum(cover_acres,    na.rm = TRUE),
+cropland_acres_region = sum(cropland_acres, na.rm = TRUE),
+pct_cover_region      = 100 * cover_acres_region / cropland_acres_region,
+.groups = "drop"
+) %>%
+arrange(desc(pct_cover_region))
+
+```
+
+# USDA Farm Resource Regions
+
+The USDA Economic Research Service (ERS) organizes U.S. counties into nine “Farm Resource Regions,” each defined by shared cropping patterns, climate, and economic characteristics.  
+
+This map illustrates how those regions are distributed across the contiguous United States, providing a framework for understanding regional differences in agricultural practices and adoption potential.
+```{r}
+#| label: frr-region-only-map
+#| echo: false
+#| fig-cap: "USDA ERS Farm Resource Regions"
+
+# county polygons
+us_counties_map <- map_data("county")
+# state polygons
+us_states_map   <- map_data("state")
+
+county_map_regions <- us_counties_map %>%
+  left_join(
+    cover_counties,
+    by = c("region"   = "state_name_lower",
+           "subregion" = "county_lower")
+  ) %>%
+  filter(!is.na(frr_name))
+
+ggplot() +
+  geom_polygon(
+    data = county_map_regions,
+    aes(x = long, y = lat, group = group, fill = frr_name),
+    color = "white",
+    linewidth = 0.05
+  ) +
+  geom_polygon(
+    data = us_states_map,
+    aes(x = long, y = lat, group = group),
+    fill  = NA,
+    color = "black",
+    linewidth = 0.6
+  ) +
+  coord_quickmap() +
+  scale_fill_manual(
+    name    = "Farm Resource Region",
+    values = c(
+      "Heartland"             = "#8dd3c7",
+      "Northern Crescent"     = "rosybrown3",
+      "Northern Great Plains" = "#bebada",
+      "Prairie Gateway"       = "#fb8072",
+      "Eastern Uplands"       = "#80b1d3",
+      "Southern Seaboard"     = "navy",
+      "Fruitful Rim"          = "#fdb462",
+      "Basin and Range"       = "#b3de69",
+      "Mississippi Portal"    = "olivedrab4"
+    )
+  ) +
+  labs(
+    title = "USDA ERS Farm Resource Regions (county-level, 2017)",
+    x = NULL,
+    y = NULL
+  ) +
+  theme_void() +
+  theme(
+    legend.position = "right",
+    plot.title      = element_text(hjust = 0.5)
+  )
+```
+
+
+# County-Level Cover Crop Adoption
+
+Map of cropland percent in cover crops by county, based on 2017 USDA Census of Agriculture data. This view highlights geographic variation in adoption and helps identify regional patterns and opportunities.
+
+```{r}
+
+#| label: us-county-cover-map
+#| echo: false
+#| fig-cap: "County-level Cover Crop Use (% of Cropland), 2017 Census of Agriculture."
+
+us_counties_map <- map_data("county")
+
+county_map_df <- us_counties_map %>%
+  left_join(
+    cover_counties,
+    by = c("region" = "state_name_lower",
+           "subregion" = "county_lower")
+  )
+
+ggplot(county_map_df, aes(long, lat, group = group, fill = cover_bin)) +
+  geom_polygon(color = "grey70", linewidth = 0.05) +
+  coord_quickmap() +
+  scale_fill_brewer(
+    palette  = "GnBu",
+    na.value = "white",
+    name     = "Cover crop use (%)",
+    drop     = FALSE,
+    limits   = c("0–1", "2–5", "6–10", "11–15", "16+")
+  ) +
+  labs(
+    title = "Cover Crop Use as a Percent of Cropland, By County (2017)",
+    x = NULL, y = NULL
+  ) +
+  theme_void() +
+  theme(
+    legend.position = "right",
+    plot.title      = element_text(hjust = 0.5)
+  )
+```
+
+# Where Cover Crops and Farm Resource Regions Overlap
+
+This map highlights counties with more than 5% cover crop use and links them to their ERS Farm Resource Region. The overlap helps reveal regional cropping practices, considerations, and grower mindsets that shape adoption potential.
+
+```{r}
+
+#| label: frr-cover-map
+#| echo: false
+#| fig-cap: "Counties with cover crops (>5% of cropland), colored by USDA ERS Farm Resource Region (2017)."
+
+# County polygons from maps package
+us_counties_map <- map_data("county")
+# State polygons for outlines
+us_states_map   <- map_data("state")
+
+# Join polygons to your county data (which already has pct_cover and frr_name)
+county_map_frr_cover <- us_counties_map %>%
+  left_join(
+    cover_counties,
+    by = c("region"   = "state_name_lower",
+           "subregion" = "county_lower")
+  ) %>%
+  mutate(
+    has_cover = !is.na(pct_cover) & pct_cover > 5   # “meaningful” cover crop use
+  )
+
+ggplot() +
+  # base layer: all counties in light grey
+  geom_polygon(
+    data = county_map_frr_cover,
+    aes(x = long, y = lat, group = group),
+    fill  = "grey95",
+    color = "white",
+    linewidth = 0.05
+  ) +
+  # highlight only counties with cover crops, colored by ERS region
+  geom_polygon(
+    data = subset(county_map_frr_cover, has_cover & !is.na(frr_name)),
+    aes(x = long, y = lat, group = group, fill = frr_name),
+    color = "white",
+    linewidth = 0.05
+  ) +
+  # state outline layer
+  geom_polygon(
+    data = us_states_map,
+    aes(x = long, y = lat, group = group),
+    fill     = NA,
+    color    = "black",   # or "navy" / "#08306b"
+    linewidth = 0.6
+  ) +
+  coord_quickmap() +
+    scale_fill_manual(
+      name    = "Farm Resource Region",
+      values = c(
+    "Heartland"             = "#8dd3c7",
+    "Northern Crescent"     = "rosybrown3",
+    "Northern Great Plains" = "#bebada",
+    "Prairie Gateway"       = "#fb8072",
+    "Eastern Uplands"       = "#80b1d3",
+    "Southern Seaboard"     = "navy",     # <<< CHANGE THIS TO WHATEVER YOU WANT
+    "Fruitful Rim"          = "#fdb462",
+    "Basin and Range"       = "#b3de69",
+    "Mississippi Portal"    = "olivedrab4"
+  )
+      ) +
+  labs(
+    title = "Counties With >5% of Cropland in Cover Crops,\nColored by USDA ERS Farm Resource Region (2017)",
+    x = NULL,
+    y = NULL
+  ) +
+  theme_void() +
+  theme(
+    legend.position = "right",
+    plot.title      = element_text(hjust = 0.5)
+  )
+```
+
+# Top 15 States for Cover Crop Adoption
+
+These are the 15 states with the highest area‑weighted share of cropland in cover crops, based on county‑level data from the 2017 USDA Census of Agriculture.
+```{r}
+#| label: top15-states-table
+#| echo: false
+
+library(scales)
+library(knitr)
+
+top15_states_pretty <- cover_states %>%
+  arrange(desc(pct_cover_state)) %>%
+  slice_head(n = 15) %>%
+  mutate(
+    `Cover Crop % of Cropland` = percent(pct_cover_state / 100, accuracy = 0.1),
+    `Cover Crop Acres`         = comma(round(cover_acres_state)),
+    `Cropland Acres`           = comma(round(cropland_acres_state))
+  ) %>%
+  select(
+    State = state_name,
+    `Cover Crop % of Cropland`,
+    `Cover Crop Acres`,
+    `Cropland Acres`
+  )
+
+knitr::kable(
+  top15_states_pretty,
+  caption = "Top 15 States by Percent of Cropland in Cover Crops (2017 USDA Census of Agriculture).",
+  align = c("l", "r", "r", "r")
+)
+
+```
+
+
+
+# Simple Economic & Carbon Scenarios (by Farm Resource Region)
+
+Annual net change in US$/ac for three illustrative regions under four incentive scenarios. Results highlight how practice costs, conservation programs, and carbon payments interact to shape grower economics.  (still working on debugging table column header)
+
+
+```{r}
+#| label: econ-scenarios
+#| echo: false
+
+econ_scenarios <- tibble::tribble(
+~region,               ~crop_system,                             ~baseline_yield_bu_ac, ~price_usd_bu,
+~base_cost_usd_ac, ~cover_cost_usd_ac, ~yield_effect_pct, ~n_savings_lb_ac, ~n_price_usd_lb,
+~nrcs_pay_usd_ac,  ~state_extra_usd_ac, ~soc_tCO2e_ac_yr,
+
+"Heartland",
+"Corn/soy rotation (mostly no-till)",
+185, 5.00,
+500, 37,    2,   10, 0.60,
+30,  5,     0.70,
+
+"Prairie Gateway",
+"Irrigated/dryland corn–soy–wheat mix",
+170, 5.00,
+480, 35,    0,    8, 0.60,
+25,  0,     0.50,
+
+"Northern Great Plains",
+"Wheat–corn–soy rotation (drier)",
+160, 5.00,
+460, 32,    1,    6, 0.60,
+22,  0,     0.40
+) %>%
+mutate(
+# Baseline and cover yields in $/ac
+yield_rev_baseline = baseline_yield_bu_ac * price_usd_bu,
+yield_rev_cover    = baseline_yield_bu_ac * (1 + yield_effect_pct/100) * price_usd_bu,
+delta_yield_usd    = yield_rev_cover - yield_rev_baseline,
+
+# N savings and practice cost
+n_savings_usd      = n_savings_lb_ac * n_price_usd_lb,
+practice_cost_delta = cover_cost_usd_ac,
+
+# Incentives (NRCS + any state/other)
+nrcs_total_pay     = nrcs_pay_usd_ac + state_extra_usd_ac,
+
+# Net change per acre per year
+net_delta_no_incentives        = delta_yield_usd + n_savings_usd - practice_cost_delta,
+net_delta_with_nrcs_no_carbon  = net_delta_no_incentives + nrcs_total_pay,
+
+# Add carbon at $20/t and $40/t
+net_delta_with_nrcs_carbon_20  = net_delta_with_nrcs_no_carbon + soc_tCO2e_ac_yr * 20,
+net_delta_with_nrcs_carbon_40  = net_delta_with_nrcs_no_carbon + soc_tCO2e_ac_yr * 40,
+
+# Break-even carbon price ($/tCO2e) *if* NRCS alone isn't enough
+breakeven_carbon_price = dplyr::if_else(
+  net_delta_with_nrcs_no_carbon < 0,
+  - net_delta_with_nrcs_no_carbon / soc_tCO2e_ac_yr,
+  0  # already at or above break-even with NRCS
+)
+
+)
+```
+
+
+
+
+```{r}
+#| label: econ-scenarios-table
+#| echo: false
+
+library(knitr)
+
+econ_summ <- econ_scenarios %>%
+  transmute(
+    Region                           = region,
+    `Net Δ $/ac – no incentives`     = round(net_delta_no_incentives, 1),
+    `Net Δ $/ac – NRCS only`         = round(net_delta_with_nrcs_no_carbon, 1),
+    `Net Δ $/ac – NRCS + $20/t CO2e` = round(net_delta_with_nrcs_carbon_20, 1),
+    `Net Δ $/ac – NRCS + $40/t CO2e` = round(net_delta_with_nrcs_carbon_40, 1),
+    `Break-even carbon price ($/t)`  = round(breakeven_carbon_price, 1)
+  )
+
+knitr::kable(
+  econ_summ,
+  caption = "Stylized annual net change in $/ac for cover crops by Farm Resource Region, under different incentive and carbon price assumptions.",
+  align = c("l", "r", "r", "r", "r", "r")
+)
+```
+
+
+
+In this simple, stylized model:
+
+- In the **Heartland**, cover crops are slightly negative without incentives, but NRCS + modest state support push the system into a small net gain even before carbon payments. Carbon at $20–40/t CO₂e simply strengthens an already workable business case.
+- In the **Prairie Gateway**, cover crops are more marginal: EQIP-style payments narrow the gap, but a meaningful carbon price (on the order of \$10–20/t in this example) is needed to get growers clearly above break-even.
+- In the **Northern Great Plains**, modest yield and N benefits plus NRCS payments get growers close to break-even; carbon revenue plays more of a “risk buffer” role in a drier, more variable environment.
+
+These scenarios are intentionally simple but transparent. They show the kind of
+stacked incentives (practice payments + carbon) likely required to move a
+“maybe” grower toward “yes” in different regions.
+

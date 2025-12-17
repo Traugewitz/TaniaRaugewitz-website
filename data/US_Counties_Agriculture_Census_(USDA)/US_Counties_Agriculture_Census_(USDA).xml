@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?><MD_Metadata xmlns:gts="http://www.isotc211.org/2005/gts" xmlns:gco="http://www.isotc211.org/2005/gco" xmlns:xalan="http://xml.apache.org/xalan" xmlns:srv="http://www.isotc211.org/2005/srv" xmlns:gmx="http://www.isotc211.org/2005/gmx" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:gml="http://www.opengis.net/gml" xmlns="http://www.isotc211.org/2005/gmd">
+    <characterSet>
+        <MD_CharacterSetCode codeList="http://www.isotc211.org/2005/resources/Codelist/gmxCodelists.xml#MD_CharacterSetCode" codeListValue="utf8" codeSpace="ISOTC211/19115">utf8</MD_CharacterSetCode>
+    </characterSet>
+    <hierarchyLevel>
+        <MD_ScopeCode codeList="http://www.isotc211.org/2005/resources/Codelist/gmxCodelists.xml#MD_ScopeCode" codeListValue="dataset" codeSpace="ISOTC211/19115">dataset</MD_ScopeCode>
+    </hierarchyLevel>
+    <hierarchyLevelName>
+        <gco:CharacterString>dataset</gco:CharacterString>
+    </hierarchyLevelName>
+    <contact gco:nilReason="missing"/>
+    <dateStamp gco:nilReason="missing"/>
+    <metadataStandardName>
+        <gco:CharacterString>ISO 19139 Geographic Information - Metadata - Implementation Specification</gco:CharacterString>
+    </metadataStandardName>
+    <metadataStandardVersion>
+        <gco:CharacterString>2007</gco:CharacterString>
+    </metadataStandardVersion>
+    <identificationInfo>
+        <MD_DataIdentification>
+            <citation>
+                <CI_Citation>
+                    <title>
+                        <gco:CharacterString>Map</gco:CharacterString>
+                    </title>
+                    <date gco:nilReason="missing"/>
+                </CI_Citation>
+            </citation>
+            <abstract>
+                <gco:CharacterString>The Census of Agriculture highlight key agricultural metrics for US states and counties. Percentage metrics included were calculated as follows: Percent of harvested cropland in cover crops = (cover crops acres)/((harvested cropland)+(failed crops)-(alfalfa))Percent of total tilled cropland using no-till = (no-till acreage)/(no till + reduced till + conventional till)Percent of tilled cropland using conservation tillage = (no till + reduced till acreage)/(no till + reduced till + conventional till)Percent of agricultural land in conservation easement = (conservation easement acres that excludes CRP)/((land in farms) – (CRP WRP FWP CREP acres))Percent of agricultural land in Conservation Reserve Program = (Conservation Reserve Program acres / cropland acres + Conservation Reserve Program acres ))*100Note, that counties for the Census of Agriculture are different than standard US Census Bureau counties; for example, cities in Virginia such as Harrisonburg, VA are rolled into the respective county and counties in Alaska are rolled into regions with their own district/region FIPS codes, etc.  Also note, some counties have no data as one or more of the input variables included suppression.This dataset is being used within the American Conservation and Stewardship Atlas to support the America the Beautiful initiative in representing natural resources, societal interests, and conservation and restoration efforts. These data have been made publicly available from an authoritative source other than this Atlas and data should be obtained directly from that source for any re-use. See the original metadata from the authoritative source for more information about these data and use limitations. The authoritative source of these data can be found at the following location: https://www.nass.usda.gov/Publications/AgCensus/2017/Online_Resources/Ag_Census_Web_Maps/Data_download/index.php</gco:CharacterString>
+            </abstract>
+            <purpose>
+                <gco:CharacterString>This dataset provides agricultural census metrics for states and counties from the 2017 Census of Agriculture. All data reflects the 2017 census with the exception of Conservation Reserve Program values indicated with '2022' in their field names.</gco:CharacterString>
+            </purpose>
+            <language gco:nilReason="missing"/>
+            <characterSet>
+                <MD_CharacterSetCode codeList="http://www.isotc211.org/2005/resources/Codelist/gmxCodelists.xml#MD_CharacterSetCode" codeListValue="utf8" codeSpace="ISOTC211/19115">utf8</MD_CharacterSetCode>
+            </characterSet>
+        </MD_DataIdentification>
+    </identificationInfo>
+</MD_Metadata>

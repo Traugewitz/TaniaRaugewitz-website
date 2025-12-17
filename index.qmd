@@ -1,0 +1,81 @@
+---
+title: "Cover Crop Adoption Analysis"
+subtitle: "Exploring adoption, economics, and regional insights"
+editor: visual
+---
+
+# Project Overview
+
+This site is my final project for **ESS 523A – Environmental Data Science in R** *and* a living workspace for my research with Dr. Conant.
+
+The core research question:
+
+> Who are the most likely early adopters of carbon-sequestering cover crops,\
+> and what incentives make participation realistic?
+
+A key deliverable for the RA is to build a list of pilot candidates and secure\
+**\~40 letters of support** from growers who are a good fit.
+
+------------------------------------------------------------------------
+
+## Objective 1 – Where are cover crops already used?
+
+Use **county- and state-level data** from the 2017 USDA Census of Agriculture\
+(via Conservation.gov’s *US Counties Agriculture Census* layer) to:
+
+-   Map **county-level** percent of cropland in cover crops.
+-   Aggregate to **state-level** adoption.
+-   Highlight the **top 15 states** by cover crop share of cropland.
+
+This establishes the **geographic “where”** for current adoption.
+
+------------------------------------------------------------------------
+
+## Objective 2 – What economics and carbon terms make sense?
+
+For a few **representative regions**\
+(e.g., Heartland, Prairie Gateway, Northern Great Plains), I:
+
+-   Define typical **practice costs** (\$/ac) for cover crops.
+-   Add plausible **NRCS/state incentives** (\$/ac).
+-   Include a **soil carbon sequestration rate** (tCO₂e/ac/yr) and time horizon.
+
+From these inputs, I calculate:
+
+-   Net \$ per acre with **no incentives**.
+-   Net \$ per acre with **NRCS/state programs** only.
+-   Net \$ per acre with **NRCS/state + carbon payments** at different carbon prices.
+-   The **break-even carbon price** where the grower does not lose money.
+
+This frames the **“what would it take?”** side of adoption.
+
+------------------------------------------------------------------------
+
+## Objective 3 – Who is most likely to say “yes”?
+
+Using published surveys and adoption studies, I:
+
+-   Summarize which growers are most likely to:
+    -   Adopt **cover crops**, and
+    -   Participate in **conservation or carbon programs**\
+        (farm size, existing practices, program use, attitudes, networks).
+-   Connect this back to the RA question:
+
+> Who should we recruit first for an engineered cover crop /\
+> durable soil-carbon trial within these high-adoption regions?
+
+The end goal is a **clear, evidence-based “likely yes” grower profile** to guide outreach and pilot recruitment.
+
+# Site Navigation
+
+Use the navigation bar to explore:
+
+-   [**Analysis**](analysis.qmd) – main results, adoption maps, and economic/carbon scenarios.
+
+-   [**Code & Methods**](methods.qmd) – data sources, cleaning steps, and reproducible analysis code.
+
+-   [**Outcomes & Deliverables**](outcomes.qmd) – farmer insights, adoption willingness, and concrete outputs such as interview guides, reports, and pilot candidate lists.
+
+-   [**Data Sources & References**](source.qmd) – core USDA datasets, NRCS program documentation, carbon estimates, and supporting literature for transparency and validation.
+
+------------------------------------------------------------------------

@@ -1,0 +1,26 @@
+---
+title: "Project Outcomes & Deliverables"
+editor: visual
+---
+
+This project translates quantitative analysis—cover crop adoption maps, regional summaries, and budget scenarios—into actionable insights for targeted engagement with early‑adopter growers. The work identifies adoption hotspots, promising low‑adoption regions, and economic conditions under different incentive structures. These findings drive farmer interviews, build a structured insights database, and prioritize candidates for pilot trials.
+
+# Outcomes
+
+-   **Farmer awareness**\
+    Assess perceptions of carbon markets, synthetic biology, and soil‑durability innovations.
+
+-   **Decision drivers**\
+    Define payment thresholds, identify trusted influencers, and map effective communication channels.
+
+-   **Adoption willingness**\
+    Estimate pilot participation rates with cost/MRV support and document existing programmatic reliance.
+
+# Deliverables
+
+-   **Interview guide** – standardized script for consistent data collection\
+-   **Insights database** – structured repository of farmer quotes, attributes, and metrics\
+-   **Summary report** – thematic synthesis aligned with discovery objectives\
+-   **Pilot candidate list** – vetted farmers/sites with contact details and letters of support
+
+Together, these outcomes and deliverables convert data into a discovery framework: targeting regions with maps and budgets, structuring interviews to capture decision‑making, and curating pilot partners to test new cover crop and soil‑carbon strategies in real operations.

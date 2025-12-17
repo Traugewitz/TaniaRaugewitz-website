@@ -1,0 +1,50 @@
+---
+title: "Resources"
+nocite: "@*"
+---
+
+# Data Sources and Referenced Material
+
+This page documents the core datasets and references underpinning the project.  
+All figures and tables link back to these sources to ensure transparency of methods and assumptions.
+
+## Core Quantitative Sources
+- **2017 USDA Census of Agriculture**  
+  - County file: *US_Counties_Agriculture_Census*  
+  - Cover crop summary tables  
+- **USDA ERS Farm Resource Regions** – county crosswalk  
+- **ERS Commodity Costs and Returns** – corn and soybeans  
+
+## Complementary References
+- **NRCS conservation program documentation**  
+- **COMET‑style soil carbon estimates** – inputs for economic scenarios  
+- **Course readings and literature** on:
+  - Natural climate solutions  
+  - Carbon markets  
+  - Agricultural adoption  
+
+---
+
+Together, these sources provide the quantitative foundation for mapping adoption, framing economic scenarios, and designing farmer engagement strategies.
+
+# Sources
+
+- U.S. Department of Agriculture, National Agricultural Statistics Service (USDA NASS). (2019). *2017 Census of Agriculture* [Data set]. County-level cover-crop and cropland variables accessed via Ag Census Web Maps and Quick Stats.
+
+- U.S. Department of Agriculture. (2019). *US Counties Agriculture Census (USDA)* [GIS data set]. Conservation.gov, “US Counties Agriculture Census” feature layer.
+
+- U.S. Department of Agriculture, Economic Research Service (USDA ERS). (2000). *Farm Resource Regions* [Map and county crosswalk data file].
+
+- Wallander, S., Smith, D., Bowman, M., & Claassen, R. (2021). *Cover crop trends, programs, and practices in the United States*. U.S. Department of Agriculture, Economic Research Service.
+
+- U.S. Department of Agriculture, Economic Research Service (USDA ERS). (2023). *Cover crop use as a percent of total cropland, by county, 2022* [Chart].
+
+- U.S. Department of Agriculture, Natural Resources Conservation Service (USDA NRCS). (2023). *Environmental Quality Incentives Program (EQIP) and Conservation Stewardship Program (CSP) payment schedules* [Program documentation].
+
+- Paustian, K., et al. (2016). Climate-smart soils. *Nature*, 532, 49–57. (Cited for soil carbon sequestration potential and practice-level estimates underlying COMET tools.)
+
+- Plastina, A., Liu, F., Miguez, F., & Carlson, S. (2018). *Economics of cover crops in Iowa*. Iowa State University Extension and Outreach. (Representative example of cover-crop cost/yield economics in corn–soy systems.)
+
+- Roesch-McNally, G., Arbuckle, J. G., & Tyndall, J. (2017). Barriers to implementing climate-resilient agricultural strategies: The case of cover crops in the U.S. Corn Belt. *Journal of Rural Studies*, 48, 204–218.
+
+- Ranjan, P., Church, S. P., Floress, K., & Prokopy, L. S. (2019). Synthesizing conservation adoption research: A quantitative review of the literature. *Journal of Environmental Management*, 236, 324–339.
